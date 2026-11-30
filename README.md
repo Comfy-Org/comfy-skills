@@ -40,7 +40,7 @@ Building an app on the Comfy SDK (Python `comfy-sdk`, TypeScript `@comfyorg/sdk`
 
 ## Install (Claude Code) — comfy-local
 
-The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://github.com/Comfy-Org/comfy-mcp), the stdio MCP server that drives **your own** ComfyUI install through `comfy-cli` — no cloud GPU, local execution:
+The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://github.com/Comfy-Org/comfy-mcp), the stdio MCP server that drives **your own** ComfyUI install through `comfy-cli`. It is local-first: workflows run on your ComfyUI with no cloud GPU. The exception is partner models (`partner_generate`, or a workflow with a partner API node), which run on hosted partner services and spend credits:
 
 ```text
 /plugin marketplace add Comfy-Org/comfy-skills
