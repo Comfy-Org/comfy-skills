@@ -40,14 +40,14 @@ Building an app on the Comfy SDK (Python `comfy-sdk`, TypeScript `@comfyorg/sdk`
 
 ## Install (Claude Code) — comfy-local
 
-The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://github.com/Comfy-Org/comfy-mcp), the stdio MCP server that drives **your own** ComfyUI install through `comfy-cli`. It is local-first: workflows run on your ComfyUI with no cloud GPU. The exception is partner models (`partner_generate`, or a workflow with a partner API node), which run on hosted partner services and spend credits:
+The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://github.com/Comfy-Org/comfy-mcp), the stdio MCP server that drives **your own** ComfyUI install through `comfy-cli`. It is local-first: workflows run on the ComfyUI it targets, which is your own install unless you point `comfy-mcp` at a remote one. Partner models (`partner_generate`, or a workflow with a partner API node) are the exception: they call hosted partner services and spend credits:
 
 ```text
 /plugin marketplace add Comfy-Org/comfy-skills
 /plugin install comfy-local@comfy-skills
 ```
 
-It launches `comfy-mcp` on demand via `uvx comfy-mcp`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and `comfy-cli` installed; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — this plugin was tested against `comfy-mcp` 0.10.0; `uvx` resolves the latest release, so pin with `uvx comfy-mcp==0.10.0` in the plugin's `mcpServers` if you need to freeze it.
+It launches `comfy-mcp` on demand via `uvx comfy-mcp`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and `comfy-cli` installed; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — the tool names this plugin's commands use were checked against `comfy-mcp` 0.11.0; `uvx` resolves the latest release, so pin with `uvx comfy-mcp==0.11.0` in the plugin's `mcpServers` if you need to freeze it.
 
 `comfy-cloud` and `comfy-local` can both be installed at once — they talk to different servers (hosted vs. your machine) and their commands live under different namespaces.
 
