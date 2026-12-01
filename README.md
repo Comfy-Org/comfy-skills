@@ -47,7 +47,7 @@ The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://githu
 /plugin install comfy-local@comfy-skills
 ```
 
-It launches `comfy-mcp` on demand via `uvx comfy-mcp`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and `comfy-cli` installed; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — the tool names this plugin's commands use were checked against `comfy-mcp` 0.11.0; `uvx` resolves the latest release, so pin with `uvx comfy-mcp==0.11.0` in the plugin's `mcpServers` if you need to freeze it.
+It launches `comfy-mcp` on demand via `uvx comfy-mcp`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and a `comfy-cli` at or above the minimum that `comfy-mcp` release requires (1.14.0 for `comfy-mcp` 0.11.0) on the `PATH` the server starts with, or named by `COMFY_BIN`; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — the tool names this plugin's commands use were checked against `comfy-mcp` 0.11.0; `uvx` resolves the latest release, so pin with `uvx comfy-mcp==0.11.0` in the plugin's `mcpServers` if you need to freeze it.
 
 `comfy-cloud` and `comfy-local` can both be installed at once — they talk to different servers (hosted vs. your machine) and their commands live under different namespaces.
 
