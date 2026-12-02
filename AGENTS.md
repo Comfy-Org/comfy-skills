@@ -15,6 +15,7 @@ project runs is Claude Code's plugin-manifest validator (README "Contributing"):
 ```bash
 claude plugin validate ./claude-code       # comfy-cloud
 claude plugin validate ./claude-code-sdk   # comfy-sdk
+claude plugin validate ./claude-code-local # comfy-local
 ```
 
 Run them from the repo root. `comfy-cloud` points agents at the hosted MCP
@@ -38,8 +39,12 @@ ships no MCP server.
     `comfy-cloud`.
 - `claude-code-sdk/` — the `comfy-sdk` plugin: one `skills/comfy-sdk/SKILL.md`
   and metadata only. Keep it a single file. Do not add an MCP server here.
+- `claude-code-local/` — the `comfy-local` plugin for Claude Code: slash
+  commands in `commands/` plus `.claude-plugin/plugin.json`, which launches the
+  stdio `comfy-mcp` server with `uvx` at a pinned minor range. It drives the user's own
+  ComfyUI through comfy-cli, so its commands may assume a local install.
 - `.claude-plugin/marketplace.json` — marketplace manifest so
-  `/plugin marketplace add Comfy-Org/comfy-skills` resolves both plugins.
+  `/plugin marketplace add Comfy-Org/comfy-skills` resolves all three plugins.
 - `skills/` — **legacy** flat files for the deprecated `comfy-cloud-mcp` curl
   installer. Frozen. Also the snapshot source for Comfy Cloud MCP prompts
   (`refresh-skills` mirrors `skills/*.md`). Do not add `SKILL.md` trees here

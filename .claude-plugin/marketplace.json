@@ -1,6 +1,6 @@
 {
   "name": "comfy-skills",
-  "description": "Comfy skills and plugins for AI coding agents. Includes comfy-cloud, the hosted Comfy Cloud connector plus Agent Skills for chat, Cowork, and Claude Code, and comfy-sdk, guidance for building apps with the Comfy SDK and Comfy Router.",
+  "description": "Comfy skills and plugins for AI coding agents. Includes comfy-cloud, the hosted Comfy Cloud connector plus Agent Skills for chat, Cowork, and Claude Code; comfy-sdk, guidance for building apps with the Comfy SDK and Comfy Router; and comfy-local, the stdio MCP connection to your own ComfyUI plus slash commands for Claude Code.",
   "owner": {
     "name": "Comfy Org",
     "url": "https://comfy.org"
@@ -17,6 +17,12 @@
       "source": "./claude-code-sdk",
       "description": "Guidance for coding agents building apps with the Comfy SDK and Comfy Router. No MCP server.",
       "homepage": "https://docs.comfy.org/development/comfy-router/quickstart"
+    },
+    {
+      "name": "comfy-local",
+      "source": "./claude-code-local",
+      "description": "Comfy local in Claude Code: the stdio MCP connection to your own ComfyUI (via comfy-cli) plus slash commands for generating images and video and searching the built-in template gallery and your live models and nodes.",
+      "homepage": "https://github.com/Comfy-Org/comfy-mcp"
     }
   ]
 }
