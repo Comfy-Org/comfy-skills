@@ -47,7 +47,9 @@ The **`comfy-local`** plugin connects Claude Code to [`comfy-mcp`](https://githu
 /plugin install comfy-local@comfy-skills
 ```
 
-It launches `comfy-mcp` on demand via `uvx comfy-mcp`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and a `comfy-cli` at or above the minimum that `comfy-mcp` release requires (1.14.0 for `comfy-mcp` 0.11.0) on the `PATH` the server starts with, or named by `COMFY_BIN`; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — the tool names this plugin's commands use were checked against `comfy-mcp` 0.11.0; `uvx` resolves the latest release, so pin with `uvx comfy-mcp==0.11.0` in the plugin's `mcpServers` if you need to freeze it.
+It launches `comfy-mcp` on demand via `uvx`, so it needs [`uv`](https://docs.astral.sh/uv/) (for `uvx`) and a `comfy-cli` at or above the minimum that `comfy-mcp` release requires (1.14.0 for `comfy-mcp` 0.11.0) on the `PATH` the server starts with, or named by `COMFY_BIN`; no separate sign-in step beyond what `comfy-cli` itself requires. `comfy-mcp` ships on PyPI as [`comfy-mcp`](https://pypi.org/project/comfy-mcp/) — the tool names this plugin's commands use were checked against `comfy-mcp` 0.11.0, so the plugin pins `comfy-mcp>=0.11,<0.12` in its `mcpServers` entry: `comfy-mcp` is pre-1.0 and a new minor can rename or change a tool these commands call by name. Within that range `uvx` keeps using the release it resolved and cached first; run `uv cache clean` to pick up a newer patch release. The pin does not cover `comfy-cli`: `comfy-mcp` does not declare it as a dependency and runs whatever `comfy` it finds, so an older `comfy-cli` lets the server start and then fails on tool calls. Check it with `comfy --version`.
+
+The plugin registers the server under the key `comfy-local`. `comfy-mcp`'s own README registers the same server as `comfy-mcp`; if you set it up both ways you get two entries that start the same server, so keep only one.
 
 `comfy-cloud` and `comfy-local` can both be installed at once — they talk to different servers (hosted vs. your machine) and their commands live under different namespaces.
 
@@ -92,7 +94,7 @@ Slash commands for the other workflows remain next to the skills for explicit in
 
 - **`claude-code/`** — the `comfy-cloud` plugin: `skills/` (Agent Skills), `commands/` (slash commands for Cowork and Claude Code), `.mcp.json` (the hosted connector), and `.claude-plugin/plugin.json` (metadata). **Edit the Comfy Cloud plugin here.** There is no `techniques/` directory on `main`.
 - **`claude-code-sdk/`** — the `comfy-sdk` plugin: a single `skills/comfy-sdk/SKILL.md` plus `.claude-plugin/plugin.json` (metadata only, no MCP server). Keep it one file: comfy-cli and the copy-it-raw targets read only `SKILL.md`. CI (`.github/workflows/sdk-skill-smoke.yml`) checks its code blocks against the latest published SDKs.
-- **`claude-code-local/`** — the `comfy-local` Claude Code plugin: `commands/` plus `.claude-plugin/plugin.json` (metadata + the bundled stdio MCP server, launched via `uvx comfy-mcp`). **Edit `comfy-local` commands here.**
+- **`claude-code-local/`** — the `comfy-local` Claude Code plugin: `commands/` plus `.claude-plugin/plugin.json` (metadata + the bundled stdio MCP server, launched via `uvx` with a pinned `comfy-mcp` range). **Edit `comfy-local` commands here.**
 - **`.claude-plugin/marketplace.json`** — the marketplace manifest so `/plugin marketplace add Comfy-Org/comfy-skills` resolves all three plugins.
 - **`skills/`** — *legacy* flat files for the deprecated `comfy-cloud-mcp` curl installer. Frozen. The Comfy Cloud MCP server's `refresh-skills` job mirrors `skills/*.md` into production prompts. Do not add Agent Skills here and do not rewrite these files to change the plugin.
 

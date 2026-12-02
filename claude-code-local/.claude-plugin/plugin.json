@@ -10,7 +10,7 @@
   "mcpServers": {
     "comfy-local": {
       "command": "uvx",
-      "args": ["comfy-mcp"]
+      "args": ["--from", "comfy-mcp>=0.11,<0.12", "comfy-mcp"]
     }
   }
 }

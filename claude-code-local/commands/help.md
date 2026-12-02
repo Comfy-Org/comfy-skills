@@ -26,7 +26,7 @@ Explain in a friendly, concise way:
 - "Search my install for SDXL checkpoints"
 
 **How it works:**
-comfy-mcp runs as a local process (started via `uvx comfy-mcp`) and drives `comfy-cli` against the ComfyUI on THIS machine — no cloud GPU, and no charge for local generation. Call `server_info` any time something seems off; it reports whether ComfyUI is reachable, your hardware, and whether comfy-cli or ComfyUI itself is out of date.
+comfy-mcp runs as a local process (started via `uvx`) and drives `comfy-cli` against the ComfyUI it targets. By default that is the ComfyUI on THIS machine, where generation uses your own GPU and costs nothing. Two cases differ: a remote ComfyUI target runs the job on that host, and partner models (`partner_generate`, or a workflow with a partner API node) call hosted services and spend credits. Call `server_info` any time something seems off; it reports whether ComfyUI is reachable, your hardware, and whether comfy-cli or ComfyUI itself is out of date.
 
 **Tips:**
 

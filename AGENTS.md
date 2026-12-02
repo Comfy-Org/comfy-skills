@@ -41,7 +41,7 @@ ships no MCP server.
   and metadata only. Keep it a single file. Do not add an MCP server here.
 - `claude-code-local/` — the `comfy-local` plugin for Claude Code: slash
   commands in `commands/` plus `.claude-plugin/plugin.json`, which launches the
-  stdio `comfy-mcp` server with `uvx comfy-mcp`. It drives the user's own
+  stdio `comfy-mcp` server with `uvx` at a pinned minor range. It drives the user's own
   ComfyUI through comfy-cli, so its commands may assume a local install.
 - `.claude-plugin/marketplace.json` — marketplace manifest so
   `/plugin marketplace add Comfy-Org/comfy-skills` resolves all three plugins.
