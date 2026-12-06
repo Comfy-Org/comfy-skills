@@ -178,7 +178,11 @@ cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runne
   overlapping fires can both see no marker, and a crash between publishing and
   writing it repeats the publish. Stop fires overlapping (for example a CI
   `concurrency` group per schedule), and make the publish itself idempotent per
-  slot (the destination's idempotency key, or an upsert keyed by the slot id).
+  slot and generation (the destination's idempotency key, or an upsert keyed by
+  slot id plus generation name, so a slot's hero does not overwrite its
+  thumbnail). An overlap guard can drop a waiting fire (a GitHub Actions
+  concurrency group keeps one pending run and cancels the older one), so have
+  each run also handle any earlier slot that has no marker yet, not only its own.
 - To re-run a slot on purpose after a terminal failure, use a fresh key (add an
   attempt suffix). The same key returns the stored failure, and the same key with
   a corrected body is refused `409 invalid_input` (section 6). Never mint a new
@@ -186,14 +190,19 @@ cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runne
 - If the runner caps how long a job may take, `submit`, then save the
   `request_id` **and** the model id to durable storage outside the runner (CI
   runners are wiped). Collect with `models.handle(model, request_id)` from a
-  separate job scheduled shortly after submit, not from the next slot: finished
-  results and asset URLs are kept only for a limited time (sections 4, 8).
-  Keep each collector run bounded, because a generation can outlast it: call
-  `status()` (one poll, no waiting) and call `get()` only once it reports
-  `COMPLETED` (`is_completed`). While it is still queued or running, leave the
-  saved `request_id` and model id in place, end the job and let the next
-  collector run try again. `get()` waits for completion, so calling it early
-  lets the runner kill the job before the paid result is downloaded.
+  separate collector job, not from the next slot: finished results and asset
+  URLs are kept only for a limited time (sections 4, 8). Schedule the collector
+  on a fixed short interval (for example every 10 minutes) that repeats while
+  any saved `request_id` remains, so a request still running at one collector
+  run is picked up by the next. Keep each collector run bounded, because a
+  generation can outlast it: call `status()` (one poll, no waiting) and call
+  `get()` only once it reports `COMPLETED` (Python: `is_completed`; TypeScript:
+  `completed`, or `status === "COMPLETED"`). While it is still queued or
+  running, leave the saved `request_id` and model id in place and end the run.
+  After a successful `get()` and download, delete the saved entry. On a terminal
+  error, alert and delete it rather than retrying. `get()` waits for
+  completion, so calling it early lets the runner kill the job before the paid
+  result is downloaded.
 - Download outputs inside the collecting job. Result URLs expire (section 8).
 - Nobody is watching, so send terminal errors to an alert and stop: `401`,
   `403` (`not_enabled`, or a plan the account does not have),
