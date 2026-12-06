@@ -163,18 +163,35 @@ Comfy has no scheduler. A daily or recurring job is your own script, started by
 cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runner.
 
 - Put `COMFY_API_KEY` in the scheduler's secret store, never in the repository.
-- Use one idempotency key per scheduled slot (for example
-  `daily-cover-2026-12-06`) and keep that slot's body identical. If the scheduler
-  fires the same slot twice, the second call collects the first generation
-  instead of paying for another (section 6). The next slot gets a new key.
-- If the runner caps how long a job may take, `submit` and store the
-  `request_id`, then collect with `models.handle(...)` on the next run (section 4).
-- Download outputs inside the job. Result URLs expire (section 8).
-- Nobody is watching, so send `insufficient_credits`, `not_enabled` and a `401`
-  to an alert and stop. Do not loop on them.
-- Comfy Cloud workflow runs (the class client) refuse a free-tier account's API
-  key at submit with a `403`. Confirm the key belongs to a paid plan before
-  you schedule anything on it.
+  Expose it only to the scheduled job (or its environment), never print it, and
+  do not let other triggers on the same workflow (for example
+  `pull_request_target`) run untrusted code with it.
+- Use one idempotency key per scheduled slot and per generation in that slot
+  (for example `daily-cover-2026-12-06-hero`), and keep that call's body
+  identical. Take the date from the slot in a fixed time zone, not from the clock
+  when the job starts: schedulers start late, and a late run that crosses
+  midnight would otherwise get a new key and a new charge.
+- A same-key call protects against a duplicate fire only while the server still
+  holds the key and the result, which is a limited time (see the Router docs for
+  the current window). It prevents a second charge, not a second run of your own
+  steps: guard publishing or uploading so it happens once per slot (for example a
+  marker file or record written after success).
+- To re-run a slot on purpose after a terminal failure, use a fresh key (add an
+  attempt suffix). The same key returns the stored failure, and the same key with
+  a corrected body is refused `409 invalid_input` (section 6). Never mint a new
+  key automatically in response to that `409`.
+- If the runner caps how long a job may take, `submit`, then save the
+  `request_id` **and** the model id to durable storage outside the runner (CI
+  runners are wiped). Collect with `models.handle(model, request_id)` from a
+  separate job scheduled shortly after submit, not from the next slot: finished
+  results and asset URLs are kept only for a limited time (sections 4, 8).
+- Download outputs inside the collecting job. Result URLs expire (section 8).
+- Nobody is watching, so send terminal errors to an alert and stop: `401`,
+  `403` (`not_enabled`, or a plan the account does not have),
+  `insufficient_credits`, `content_policy_violation`, and a `409 invalid_input`
+  from a body that changed under a slot key. Do not loop on them. A stopped run
+  is fired again at the next slot, so after a terminal error disable the
+  schedule or save an alert flag that later runs check before submitting.
 
 ## 10. Before the first generation
 
