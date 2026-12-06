@@ -157,7 +157,26 @@ transport errors and its own aborts; a Python app catches `RouterError`, then
 - Asset URLs in a result are time-limited. Download or re-host what you want to
   keep before responding to the user; do not store a partner URL as a permanent link.
 
-## 9. Before the first generation
+## 9. Unattended and scheduled runs
+
+Comfy has no scheduler. A daily or recurring job is your own script, started by
+cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runner.
+
+- Put `COMFY_API_KEY` in the scheduler's secret store, never in the repository.
+- Use one idempotency key per scheduled slot (for example
+  `daily-cover-2026-12-06`) and keep that slot's body identical. If the scheduler
+  fires the same slot twice, the second call collects the first generation
+  instead of paying for another (section 6). The next slot gets a new key.
+- If the runner caps how long a job may take, `submit` and store the
+  `request_id`, then collect with `models.handle(...)` on the next run (section 4).
+- Download outputs inside the job. Result URLs expire (section 8).
+- Nobody is watching, so send `insufficient_credits`, `not_enabled` and a `401`
+  to an alert and stop. Do not loop on them.
+- Comfy Cloud workflow runs (the class client) refuse a free-tier account's API
+  key at submit with a `403`. Confirm the key belongs to a paid plan before
+  you schedule anything on it.
+
+## 10. Before the first generation
 
 1. Key read server side; `GET /v2/models` succeeds.
 2. Model chosen from that list; body built from its `openapi.json`.
