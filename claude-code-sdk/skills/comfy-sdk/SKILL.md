@@ -183,14 +183,20 @@ cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runne
   thumbnail). An overlap guard can drop a waiting fire (a GitHub Actions
   concurrency group keeps one pending run and cancels the older one), so have
   each run also handle any earlier slot that has no marker yet, not only its own.
-- Record each submission before relying on that catch-up: when `submit`
-  returns, save the slot id, generation name and `request_id` durably, apart
-  from the success marker. Catch-up collects a slot that already has a saved
-  `request_id` instead of submitting it again, and never submits a new
-  generation for an unmarked slot whose first submission is older than the
-  server's key retention window; that slot needs an operator. Also record a
-  slot that ended in a terminal error, and have catch-up skip it, so a cleared
-  alert does not replay the same stored failure.
+- Record each submission before relying on that catch-up, per slot AND per
+  generation (a slot's hero and thumbnail are two records). Just BEFORE calling
+  `submit`, save an attempt record (slot id, generation name, model id, key,
+  start time) durably, apart from the success marker; when `submit` returns,
+  add the `request_id` to that same record. A crash between the two leaves an
+  attempt with no `request_id`: retry it with the SAME key only while its start
+  time is inside the server's key retention window (the server answers with the
+  first submission, not a new charge); past it, the attempt needs an operator.
+  Catch-up works generation by generation: collect one that has a saved
+  `request_id` (with its saved model id, not whatever the name resolves to
+  today), submit one that has no record, and never submit a new generation for
+  one whose first attempt is older than the retention window. Also record a
+  generation that ended in a terminal error, and have catch-up skip it, so a
+  cleared alert does not replay the same stored failure.
 - To re-run a slot on purpose after a terminal failure, use a fresh key (add an
   attempt suffix). The same key returns the stored failure, and the same key with
   a corrected body is refused `409 invalid_input` (section 6). Never mint a new
@@ -209,9 +215,12 @@ cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runne
   `completed`, or `status === "COMPLETED"`). While it is still queued or
   running, leave the saved `request_id` and model id in place and end the run.
   After a successful `get()`, download and publish the output to durable
-  storage (the slot and generation name are the publish key), then delete the
-  saved entry; a CI runner's local copy is wiped with the runner. On a terminal
-  error, alert and delete it rather than retrying. `get()` waits for
+  storage (the slot and generation name are the publish key), write that
+  generation's success marker, and only then delete the saved entry; a CI
+  runner's local copy is wiped with the runner. On a terminal error, alert,
+  record the terminal outcome, and only then delete the entry rather than
+  retrying. A crash between steps then leaves a record catch-up can read, never
+  a generation with neither marker nor `request_id`. `get()` waits for
   completion, so calling it early lets the runner kill the job before the paid
   result is downloaded.
 - Download outputs inside the collecting job. Result URLs expire (section 8).
