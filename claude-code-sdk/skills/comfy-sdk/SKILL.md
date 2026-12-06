@@ -183,23 +183,34 @@ cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runne
   thumbnail). An overlap guard can drop a waiting fire (a GitHub Actions
   concurrency group keeps one pending run and cancels the older one), so have
   each run also handle any earlier slot that has no marker yet, not only its own.
+- Record each submission before relying on that catch-up: when `submit`
+  returns, save the slot id, generation name and `request_id` durably, apart
+  from the success marker. Catch-up collects a slot that already has a saved
+  `request_id` instead of submitting it again, and never submits a new
+  generation for an unmarked slot whose first submission is older than the
+  server's key retention window; that slot needs an operator. Also record a
+  slot that ended in a terminal error, and have catch-up skip it, so a cleared
+  alert does not replay the same stored failure.
 - To re-run a slot on purpose after a terminal failure, use a fresh key (add an
   attempt suffix). The same key returns the stored failure, and the same key with
   a corrected body is refused `409 invalid_input` (section 6). Never mint a new
   key automatically in response to that `409`.
 - If the runner caps how long a job may take, `submit`, then save the
-  `request_id` **and** the model id to durable storage outside the runner (CI
+  `request_id`, the model id, the slot id and the generation name to durable storage outside the runner (CI
   runners are wiped). Collect with `models.handle(model, request_id)` from a
   separate collector job, not from the next slot: finished results and asset
   URLs are kept only for a limited time (sections 4, 8). Schedule the collector
-  on a fixed short interval (for example every 10 minutes) that repeats while
+  on a fixed interval shorter than the shortest result-URL lifetime of the
+  models you use (see the Router docs; for example every 10 minutes) that repeats while
   any saved `request_id` remains, so a request still running at one collector
   run is picked up by the next. Keep each collector run bounded, because a
   generation can outlast it: call `status()` (one poll, no waiting) and call
   `get()` only once it reports `COMPLETED` (Python: `is_completed`; TypeScript:
   `completed`, or `status === "COMPLETED"`). While it is still queued or
   running, leave the saved `request_id` and model id in place and end the run.
-  After a successful `get()` and download, delete the saved entry. On a terminal
+  After a successful `get()`, download and publish the output to durable
+  storage (the slot and generation name are the publish key), then delete the
+  saved entry; a CI runner's local copy is wiped with the runner. On a terminal
   error, alert and delete it rather than retrying. `get()` waits for
   completion, so calling it early lets the runner kill the job before the paid
   result is downloaded.
