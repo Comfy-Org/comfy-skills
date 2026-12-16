@@ -157,7 +157,81 @@ transport errors and its own aborts; a Python app catches `RouterError`, then
 - Asset URLs in a result are time-limited. Download or re-host what you want to
   keep before responding to the user; do not store a partner URL as a permanent link.
 
-## 9. Before the first generation
+## 9. Unattended and scheduled runs
+
+Comfy has no scheduler. A daily or recurring job is your own script, started by
+cron, a CI schedule (GitHub Actions `on: schedule`) or your platform's job runner.
+
+- Put `COMFY_API_KEY` in the scheduler's secret store, never in the repository.
+  Expose it only to the scheduled job (or its environment), never print it, and
+  do not let other triggers on the same workflow (for example
+  `pull_request_target`) run untrusted code with it.
+- Use one idempotency key per scheduled slot and per generation in that slot
+  (for example `daily-cover-2026-12-06-hero`), and keep that call's body
+  identical. Take the date from the slot in a fixed time zone, not from the clock
+  when the job starts: schedulers start late, and a late run that crosses
+  midnight would otherwise get a new key and a new charge.
+- A same-key call protects against a duplicate fire only while the server still
+  holds the key and the result, which is a limited time (see the Router docs for
+  the current window). It prevents a second charge, not a second run of your own
+  steps. A marker written after success is not enough on its own: two
+  overlapping fires can both see no marker, and a crash between publishing and
+  writing it repeats the publish. Stop fires overlapping (for example a CI
+  `concurrency` group per schedule), and make the publish itself idempotent per
+  slot and generation (the destination's idempotency key, or an upsert keyed by
+  slot id plus generation name, so a slot's hero does not overwrite its
+  thumbnail). An overlap guard can drop a waiting fire (a GitHub Actions
+  concurrency group keeps one pending run and cancels the older one), so have
+  each run also handle any earlier slot that has no marker yet, not only its own.
+- Record each submission before relying on that catch-up, per slot AND per
+  generation (a slot's hero and thumbnail are two records). Just BEFORE calling
+  `submit`, save an attempt record (slot id, generation name, model id, key,
+  start time) durably, apart from the success marker; when `submit` returns,
+  add the `request_id` to that same record. A crash between the two leaves an
+  attempt with no `request_id`: retry it with the SAME key only while its start
+  time is inside the server's key retention window (the server answers with the
+  first submission, not a new charge); past it, the attempt needs an operator.
+  Catch-up works generation by generation: collect one that has a saved
+  `request_id` (with its saved model id, not whatever the name resolves to
+  today), submit one that has no record, and never submit a new generation for
+  one whose first attempt is older than the retention window. Also record a
+  generation that ended in a terminal error, and have catch-up skip it, so a
+  cleared alert does not replay the same stored failure.
+- To re-run a slot on purpose after a terminal failure, use a fresh key (add an
+  attempt suffix). The same key returns the stored failure, and the same key with
+  a corrected body is refused `409 invalid_input` (section 6). Never mint a new
+  key automatically in response to that `409`.
+- If the runner caps how long a job may take, `submit`, then save the
+  `request_id`, the model id, the slot id and the generation name to durable storage outside the runner (CI
+  runners are wiped). Collect with `models.handle(model, request_id)` from a
+  separate collector job, not from the next slot: finished results and asset
+  URLs are kept only for a limited time (sections 4, 8). Schedule the collector
+  on a fixed interval shorter than the shortest result-URL lifetime of the
+  models you use (see the Router docs; for example every 10 minutes) that repeats while
+  any saved `request_id` remains, so a request still running at one collector
+  run is picked up by the next. Keep each collector run bounded, because a
+  generation can outlast it: call `status()` (one poll, no waiting) and call
+  `get()` only once it reports `COMPLETED` (Python: `is_completed`; TypeScript:
+  `completed`, or `status === "COMPLETED"`). While it is still queued or
+  running, leave the saved `request_id` and model id in place and end the run.
+  After a successful `get()`, download and publish the output to durable
+  storage (the slot and generation name are the publish key), write that
+  generation's success marker, and only then delete the saved entry; a CI
+  runner's local copy is wiped with the runner. On a terminal error, alert,
+  record the terminal outcome, and only then delete the entry rather than
+  retrying. A crash between steps then leaves a record catch-up can read, never
+  a generation with neither marker nor `request_id`. `get()` waits for
+  completion, so calling it early lets the runner kill the job before the paid
+  result is downloaded.
+- Download outputs inside the collecting job. Result URLs expire (section 8).
+- Nobody is watching, so send terminal errors to an alert and stop: `401`,
+  `403` (`not_enabled`, or a plan the account does not have),
+  `insufficient_credits`, `content_policy_violation`, and a `409 invalid_input`
+  from a body that changed under a slot key. Do not loop on them. A stopped run
+  is fired again at the next slot, so after a terminal error disable the
+  schedule or save an alert flag that later runs check before submitting.
+
+## 10. Before the first generation
 
 1. Key read server side; `GET /v2/models` succeeds.
 2. Model chosen from that list; body built from its `openapi.json`.
