@@ -34,11 +34,15 @@ Reference quality dominates output quality. A noisy clip produces a noisy clone 
 parameter tuning will fix. If the clip has music or a second speaker, say so and ask for a
 cleaner one rather than generating from it.
 
-If the clip needs trimming to a clean window, do it locally with ffmpeg before uploading:
+If the clip needs trimming to a clean window, do it locally with ffmpeg before uploading.
+Write to a fresh temporary directory so a `ref.wav` the user already has is never
+overwritten, and upload the path it prints:
 
 ```bash
-ffmpeg -y -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 ref.wav
+ref="$(mktemp -d)/ref.wav" && ffmpeg -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 "$ref" && echo "$ref"
 ```
+
+On Windows without a POSIX shell, pick an output file name that does not exist yet.
 
 ## Step 2 — Upload the reference
 
