@@ -1,4 +1,5 @@
 ---
+name: generate-audio
 description: Generate audio (speech or sound effects) with Comfy Cloud
 ---
 

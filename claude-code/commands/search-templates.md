@@ -1,4 +1,5 @@
 ---
+name: search-templates
 description: Find pre-built Comfy Cloud workflow templates
 ---
 

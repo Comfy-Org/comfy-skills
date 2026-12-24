@@ -1,4 +1,5 @@
 ---
+name: help
 description: Show what you can do with Comfy Cloud
 ---
 

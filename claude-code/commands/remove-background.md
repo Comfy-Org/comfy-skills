@@ -1,4 +1,5 @@
 ---
+name: remove-background
 description: Remove the background from an image with Comfy Cloud
 ---
 

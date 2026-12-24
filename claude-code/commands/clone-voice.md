@@ -1,4 +1,5 @@
 ---
+name: clone-voice
 description: Clone a voice from a reference recording and speak text with it using Comfy Cloud
 ---
 

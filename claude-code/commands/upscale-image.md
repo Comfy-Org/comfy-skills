@@ -1,4 +1,5 @@
 ---
+name: upscale-image
 description: Upscale an image with Comfy Cloud
 ---
 
