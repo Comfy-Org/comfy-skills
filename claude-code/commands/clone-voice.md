@@ -1,4 +1,5 @@
 ---
+name: clone-voice
 description: Clone a voice from a reference recording and speak text with it using Comfy Cloud
 ---
 
@@ -33,11 +34,22 @@ Reference quality dominates output quality. A noisy clip produces a noisy clone 
 parameter tuning will fix. If the clip has music or a second speaker, say so and ask for a
 cleaner one rather than generating from it.
 
-If the clip needs trimming to a clean window, do it locally with ffmpeg before uploading:
+If the clip needs trimming to a clean window, do it locally with ffmpeg before uploading.
+Never write over a file the user already has, such as their own `ref.wav`:
 
-```bash
-ffmpeg -y -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 ref.wav
-```
+1. Create a new, empty temporary directory and get its absolute path. If that fails, stop and
+   say so; do not fall back to the working directory.
+2. Trim into a file inside it. `-n` makes ffmpeg refuse rather than overwrite. Keep both paths
+   quoted, since either may contain spaces:
+
+   ```bash
+   ffmpeg -n -i "<source>" -ss <START> -t <SECONDS> -ar 44100 -ac 1 "<absolute temp dir>/ref.wav"
+   ```
+
+3. If ffmpeg exits non-zero, stop and say so; do not upload anything. Otherwise upload that
+   absolute path.
+
+The steps are the same on Windows; only the command that makes the directory differs.
 
 ## Step 2 — Upload the reference
 

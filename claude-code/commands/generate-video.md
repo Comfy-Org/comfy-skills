@@ -1,4 +1,5 @@
 ---
+name: generate-video
 description: Generate, edit, or extend a video with Comfy Cloud
 ---
 
