@@ -35,14 +35,19 @@ parameter tuning will fix. If the clip has music or a second speaker, say so and
 cleaner one rather than generating from it.
 
 If the clip needs trimming to a clean window, do it locally with ffmpeg before uploading.
-Write to a fresh temporary directory so a `ref.wav` the user already has is never
-overwritten, and upload the path it prints:
+Never write over a file the user already has, such as their own `ref.wav`:
 
-```bash
-ref="$(CDPATH= cd -- "$(mktemp -d)" && pwd)/ref.wav" && ffmpeg -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 "$ref" && echo "$ref"
-```
+1. Create a new, empty temporary directory and get its absolute path. If that fails, stop and
+   say so; do not fall back to the working directory.
+2. Trim into a file inside it. `-n` makes ffmpeg refuse rather than overwrite:
 
-On Windows without a POSIX shell, pick an output file name that does not exist yet.
+   ```bash
+   ffmpeg -n -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 <absolute temp dir>/ref.wav
+   ```
+
+3. Upload that absolute path.
+
+The steps are the same on Windows; only the command that makes the directory differs.
 
 ## Step 2 — Upload the reference
 
