@@ -39,13 +39,15 @@ Never write over a file the user already has, such as their own `ref.wav`:
 
 1. Create a new, empty temporary directory and get its absolute path. If that fails, stop and
    say so; do not fall back to the working directory.
-2. Trim into a file inside it. `-n` makes ffmpeg refuse rather than overwrite:
+2. Trim into a file inside it. `-n` makes ffmpeg refuse rather than overwrite. Keep both paths
+   quoted, since either may contain spaces:
 
    ```bash
-   ffmpeg -n -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 <absolute temp dir>/ref.wav
+   ffmpeg -n -i "<source>" -ss <START> -t <SECONDS> -ar 44100 -ac 1 "<absolute temp dir>/ref.wav"
    ```
 
-3. Upload that absolute path.
+3. If ffmpeg exits non-zero, stop and say so; do not upload anything. Otherwise upload that
+   absolute path.
 
 The steps are the same on Windows; only the command that makes the directory differs.
 
