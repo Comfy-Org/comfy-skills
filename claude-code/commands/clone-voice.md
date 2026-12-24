@@ -39,7 +39,7 @@ Write to a fresh temporary directory so a `ref.wav` the user already has is neve
 overwritten, and upload the path it prints:
 
 ```bash
-ref="$(mktemp -d)/ref.wav" && ffmpeg -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 "$ref" && echo "$ref"
+ref="$(cd "$(mktemp -d)" && pwd)/ref.wav" && ffmpeg -i <source> -ss <START> -t <SECONDS> -ar 44100 -ac 1 "$ref" && echo "$ref"
 ```
 
 On Windows without a POSIX shell, pick an output file name that does not exist yet.
