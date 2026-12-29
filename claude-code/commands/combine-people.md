@@ -1,4 +1,5 @@
 ---
+name: combine-people
 description: Composite multiple people into one image with Comfy Cloud
 ---
 

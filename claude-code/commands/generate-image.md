@@ -1,4 +1,5 @@
 ---
+name: generate-image
 description: Generate, edit, or modify an image with Comfy Cloud
 ---
 

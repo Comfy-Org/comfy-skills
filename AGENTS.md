@@ -37,12 +37,19 @@ ships no MCP server.
     kept in sync with `mcpServers` in `plugin.json`.
   - `claude-code/.claude-plugin/plugin.json` — plugin metadata. `name` stays
     `comfy-cloud`.
+  - `claude-code/.cursor-plugin/plugin.json` and `claude-code/mcp.json` — the
+    same plugin for Cursor. Cursor reads `mcp.json` (no leading dot), so keep
+    its URL in sync with `.mcp.json`, and keep `version` in step with the
+    Claude `plugin.json`.
 - `claude-code-sdk/` — the `comfy-sdk` plugin: one `skills/comfy-sdk/SKILL.md`
   and metadata only. Keep it a single file. Do not add an MCP server here.
 - `claude-code-local/` — the `comfy-local` plugin for Claude Code: slash
   commands in `commands/` plus `.claude-plugin/plugin.json`, which launches the
   stdio `comfy-mcp` server with `uvx` at a pinned minor range. It drives the user's own
   ComfyUI through comfy-cli, so its commands may assume a local install.
+- `.cursor-plugin/marketplace.json` — Cursor's marketplace manifest. Cursor
+  reads only this file, so it cannot be an entry in the Claude one; `source`
+  points at `./claude-code`.
 - `.claude-plugin/marketplace.json` — marketplace manifest so
   `/plugin marketplace add Comfy-Org/comfy-skills` resolves all three plugins.
 - `skills/` — **legacy** flat files for the deprecated `comfy-cloud-mcp` curl

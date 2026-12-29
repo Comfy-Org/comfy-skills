@@ -1,4 +1,5 @@
 ---
+name: generate-3d
 description: Generate a 3D model with Comfy Cloud
 ---
 

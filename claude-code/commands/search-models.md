@@ -1,4 +1,5 @@
 ---
+name: search-models
 description: Search Comfy Cloud's model catalog
 ---
 

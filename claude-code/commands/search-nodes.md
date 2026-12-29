@@ -1,4 +1,5 @@
 ---
+name: search-nodes
 description: Search Comfy Cloud's nodes with wiring hints
 ---
 

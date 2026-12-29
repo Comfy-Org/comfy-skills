@@ -1,4 +1,5 @@
 ---
+name: upscale-image
 description: Upscale an image with Comfy Cloud
 ---
 
@@ -8,7 +9,7 @@ Follow these steps exactly:
 
 1. Use `search_templates` with queries like "upscale", "super resolution", or "image upscaler" to find a pre-built upscaling workflow template. If a good template exists, use it as the base workflow instead of building from scratch.
 
-2. If no suitable template was found, use `search_models` with type "upscale_models" to find an appropriate upscaler model. Popular options: 4x-UltraSharp (general purpose), RealESRGAN_x4plus (photorealistic), RealESRGAN_x4plus_anime_6B (anime/illustration), 4x_NMKD-Siax_200k (balanced). For 2x upscale, look for 2x models.
+2. If no suitable template was found, use `search_models` with type "upscale_models" to find an appropriate upscaler model. Choose from those results by scale factor (a 2x model for a 2x upscale) and by content (photographic or anime/illustration), and use the exact name the search returns.
 
 3. The user must provide an input image. Use `upload_file` to upload it to Comfy Cloud. Use the returned filename in a LoadImage node.
 
